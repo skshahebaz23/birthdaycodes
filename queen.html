@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Little Mixtape 💗</title>
+<style>
+:root{--bg:#080713;--panel:#171329;--pink:#ff83b7;--pink2:#ff4e91;--cream:#fff0f6;--muted:#c7bdd0;--gold:#ffd88a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;color:var(--cream);font-family:Georgia,"Times New Roman",serif;background:radial-gradient(circle at 15% 10%,#352044 0,transparent 30%),radial-gradient(circle at 90% 80%,#30172e 0,transparent 28%),var(--bg)}
+button{font:inherit}
+.stars,.hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.star{position:absolute;color:#ffe4a6;opacity:.7;animation:twinkle 2.4s infinite alternate}
+@keyframes twinkle{to{opacity:.15;transform:scale(.65)}}
+.heart{position:absolute;bottom:-30px;animation:float 9s linear forwards;opacity:.7}
+@keyframes float{to{transform:translateY(-110vh) rotate(30deg);opacity:0}}
+.app{position:relative;z-index:1;width:min(100%,900px);margin:auto;padding:22px 16px 60px}
+header{text-align:center;padding:20px 0 12px}
+.eyebrow{letter-spacing:4px;text-transform:uppercase;color:var(--gold);font:11px Arial,sans-serif}
+h1{font-size:clamp(32px,7vw,58px);margin:12px 0;color:#ffe0ed}
+header p{color:var(--muted);font:14px Arial,sans-serif}
+.deck{max-width:640px;margin:18px auto 25px;padding:20px;border:1px solid #65435f;border-radius:24px;background:linear-gradient(145deg,#281c36,#100e1c);box-shadow:0 24px 70px #0009;text-align:center}
+.cassette{width:min(100%,420px);margin:5px auto 16px;padding:18px;border-radius:14px;background:linear-gradient(135deg,#e8c5d2,#8d647e);box-shadow:inset 0 0 0 5px #4a3348,0 12px 25px #0008;color:#2b1830}
+.cassette-top{display:flex;justify-content:space-between;font:10px Arial,sans-serif;letter-spacing:2px}
+.tape-window{height:80px;margin:15px 0;border:5px solid #5b4057;border-radius:10px;background:#211a29;display:flex;align-items:center;justify-content:space-evenly}
+.reel{width:48px;height:48px;border:7px dotted #d9b7c9;border-radius:50%;background:#4a344a}
+.tape-label{font:bold 15px Arial,sans-serif;letter-spacing:2px}
+.deck-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.btn{border:0;border-radius:999px;padding:12px 19px;background:linear-gradient(135deg,var(--pink),var(--pink2));color:#230d1c;font:bold 13px Arial,sans-serif;cursor:pointer;box-shadow:0 8px 24px #ff4e9140}
+.btn.alt{background:#30263d;color:var(--cream);border:1px solid #71546d}
+.track-nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:20px 0}
+.track-nav button{border:1px solid #64465f;background:#171329;color:#fce8f2;border-radius:12px;padding:10px 13px;cursor:pointer;font:12px Arial,sans-serif}
+.track-nav button.active{background:#512b4a;border-color:var(--pink)}
+.screen{display:none;animation:appear .45s ease}
+.screen.active{display:block}
+@keyframes appear{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card{background:#171329ef;border:1px solid #49334d;border-radius:22px;padding:clamp(18px,4vw,30px);margin:16px 0;box-shadow:0 18px 50px #0005}
+h2{color:var(--pink);font-size:clamp(24px,5vw,34px);margin:0 0 12px}
+h3{color:var(--gold);font-size:20px}
+p{line-height:1.75;color:#f4e7ef}
+.small{font:12px/1.6 Arial,sans-serif;color:var(--muted)}
+.setup-note{max-width:700px;margin:12px auto;padding:11px 14px;border:1px dashed #9a6689;border-radius:12px;background:#21182a;color:#f8dce9;font:12px/1.6 Arial,sans-serif}
+.photo-missing{display:grid!important;place-items:center;background:#3a293d!important;color:#ffe3ef;font:12px/1.5 Arial,sans-serif;text-align:center;padding:12px;object-fit:contain!important}
+.photo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:13px;margin:18px 0}
+.photo-card{background:#f4dce7;color:#392238;padding:9px 9px 14px;border-radius:7px;transform:rotate(-1deg);box-shadow:0 10px 24px #0007}
+.photo-card:nth-child(even){transform:rotate(1.5deg)}
+.photo-card img{width:100%;height:180px;object-fit:cover;display:block;background:#d6bdca;border-radius:3px}
+.photo-card p{font:12px/1.4 Arial,sans-serif;color:#392238;margin:9px 2px 0}
+.memory-puzzle{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.memory-tile{position:relative;min-height:150px;border:1px solid #79526d;border-radius:14px;overflow:hidden;background:#2b2134;cursor:pointer}
+.memory-tile img{width:100%;height:180px;object-fit:cover;display:block}
+.memory-tile span{display:block;padding:9px;font:12px Arial,sans-serif;color:#ffe7f1}
+.memory-tile.hidden img{filter:blur(14px) brightness(.35);transform:scale(1.08)}
+.memory-tile.hidden:after{content:"Tap to reveal 💗";position:absolute;inset:0;display:grid;place-items:center;font:bold 14px Arial,sans-serif;color:white}
+.letter{font-size:17px;line-height:1.9;white-space:pre-wrap;color:#ffeaf2;min-height:180px}
+.people-list{display:grid;gap:14px}
+.person{display:grid;grid-template-columns:105px 1fr;gap:14px;align-items:center;padding:12px;background:#21192d;border-radius:16px;border:1px solid #49334d}
+.person img{width:105px;height:115px;object-fit:cover;border-radius:12px;background:#3c2d40}
+.person p{margin:4px 0;font-size:14px}
+.person.locked img{filter:blur(12px) brightness(.45)}
+.person.locked .person-message{display:none}
+.person-gate{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.unlock-btn{border:1px solid #d88eae;background:#382238;color:#ffe8f1;border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;cursor:pointer}
+.unlock-btn:hover{background:#58304b}
+.lock-note{font:11px Arial,sans-serif;color:var(--gold)}
+.password-modal{display:none;position:fixed;inset:0;z-index:20;background:#080713dd;place-items:center;padding:18px}
+.password-modal.open{display:grid}
+.password-box{width:min(100%,390px);padding:24px;border:1px solid #9a6689;border-radius:18px;background:#21182d;box-shadow:0 20px 70px #000b;text-align:center}
+.password-box input{width:100%;padding:12px;margin:12px 0;border-radius:10px;border:1px solid #9a6689;background:#100d1b;color:white;font:16px Arial,sans-serif}
+.password-error{min-height:20px;color:#ff9abf;font:12px Arial,sans-serif}
+.video-section{margin-top:24px}
+.video-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.video-card{padding:10px;background:#21192d;border:1px solid #49334d;border-radius:15px}
+.video-card video{width:100%;display:block;border-radius:10px;background:#05040a;max-height:360px}
+.video-card h3{margin:8px 0 4px;font-size:16px}
+.dua-lines p{opacity:0;transform:translateY(8px);transition:.6s}
+.dua-lines p.show{opacity:1;transform:none}
+.amen{font-size:42px;text-align:center;color:var(--gold);letter-spacing:4px}
+.final-collage{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.final-collage img{width:100%;height:145px;object-fit:cover;border-radius:10px;background:#33283a}
+.secret{border:1px dashed var(--gold);background:#211a2b;border-radius:16px;padding:20px;text-align:center}
+.footer{text-align:center;color:#93869c;font:11px Arial,sans-serif;padding:25px}
+@media(max-width:520px){.app{padding:12px 11px 40px}.deck{padding:14px}.card{padding:17px}.person{grid-template-columns:82px 1fr}.person img{width:82px;height:96px}.memory-tile img{height:140px}.final-collage img{height:105px}.video-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+<div class="hearts" id="hearts"></div>
+
+<div class="app">
+<header>
+<div class="eyebrow">A little something made with love</div>
+<h1>Our Little Mixtape 💗</h1>
+<p>Every track has a memory. Every memory has you.</p>
+<div class="setup-note"><b>PHOTO SETUP:</b> Keep every photo in the same folder as this HTML file. Use the exact filenames written in the code.</div>
+</header>
+
+<section class="deck">
+<div class="cassette">
+<div class="cassette-top"><span>SHAN.ER MIXTAPE</span><span>SIDE A · 2026</span></div>
+<div class="tape-window"><div class="reel"></div><div class="tape-label">FOR YOU</div><div class="reel"></div></div>
+<div class="cassette-top"><span>PLAY WITH YOUR HEART</span><span>♡ 05 TRACKS</span></div>
+</div>
+<p id="nowPlaying" class="small">Select a track to begin your surprise.</p>
+<div class="deck-actions">
+<button class="btn" onclick="playTrack(1)">▶ Play mixtape</button>
+<button class="btn alt" onclick="toggleMusic()">♫ Music on / off</button>
+</div>
+</section>
+
+<nav class="track-nav">
+<button class="active" data-track="1" onclick="playTrack(1)">01 · Beginning</button>
+<button data-track="2" onclick="playTrack(2)">02 · Memories</button>
+<button data-track="3" onclick="playTrack(3)">03 · My words</button>
+<button data-track="4" onclick="playTrack(4)">04 · Saat log, ek dua</button>
+<button data-track="5" onclick="playTrack(5)">05 · Hidden track</button>
+</nav>
+
+<main>
+
+<!-- TRACK 1 -->
+<section class="screen active" id="track1">
+<div class="card">
+<div class="eyebrow">Track 01 · The beginning</div>
+<h2>Some stories begin quietly…</h2>
+<p>And then one day, a person becomes a beautiful part of every little moment. This mixtape is a small collection of our memories, duas and the words I sometimes struggle to say.</p>
+<h3>For the birthday girl ✨</h3>
+<p>Happy Birthday! May this new year bring you peace, happiness, success and countless reasons to smile. Keep growing, keep shining and never stop believing in yourself.</p>
+<div class="photo-grid">
+<div class="photo-card"><img src="beg.jpeg" alt="Our beginning"><p>Where our little story began…As friends</p></div>
+<div class="photo-card"><img src="beg 2.jpeg" alt="Birthday memory"><p>A day worth remembering.while you became my study partner</p></div>
+</div>
+<button class="btn" onclick="playTrack(2)">Next track →</button>
+</div>
+</section>
+
+<!-- TRACK 2 -->
+<section class="screen" id="track2">
+<div class="card">
+<div class="eyebrow">Track 02 · Memories</div>
+<h2>Tap each memory to reveal it 📸</h2>
+<p>Some moments deserve to be kept forever. Open each little memory.</p>
+<div class="memory-puzzle">
+<div class="memory-tile hidden" onclick="reveal(this)"><img src="memo 1.jpeg" alt="Memory 1"><span>Our first little memory</span></div>
+<div class="memory-tile hidden" onclick="reveal(this)"><img src="memo 2.jpeg" alt="Memory 2"><span>A moment I still remember</span></div>
+<div class="memory-tile hidden" onclick="reveal(this)"><img src="memo 3.jpeg" alt="Memory 3"><span>That familiar smile</span></div>
+<div class="memory-tile hidden" onclick="reveal(this)"><img src="memo 4.jpeg" alt="Memory 4"><span>One for the album</span></div>
+<div class="memory-tile hidden" onclick="reveal(this)"><img src="memo 5.jpeg" alt="Memory 5"><span>Our favourite kind of day</span></div>
+<div class="memory-tile hidden" onclick="reveal(this)"><img src="memo 6.jpg" alt="Memory 6"><span>More memories to come by secretly</span></div>
+</div>
+<button class="btn" onclick="playTrack(3)">Next track →</button>
+</div>
+</section>
+
+<!-- TRACK 3 -->
+<section class="screen" id="track3">
+<div class="card">
+<div class="eyebrow">Track 03 · A letter from me</div>
+<h2>One thing I want you to know…</h2>
+<div class="letter" id="typedLetter"></div>
+<button class="btn" onclick="showLetter()">Read it again</button>
+<button class="btn alt" onclick="playTrack(4)">Next track →</button>
+</div>
+</section>
+
+<!-- TRACK 4 -->
+<section class="screen" id="track4">
+<div class="card">
+<div class="eyebrow">Track 04 · Saat log, ek dua</div>
+<h2>Seven people. One heartfelt wish. 🤍</h2>
+<p>These are the people whose good wishes and duas make this little surprise more meaningful.</p>
+<p class="small">Each person can open their own photo and message by entering their name as the password. Change their names and passwords in the code.</p>
+
+<div class="people-list">
+
+<div class="person locked" data-password="shehzadi">
+<img src="sheh.jpeg" alt="Person 1">
+<div><h3>Person One</h3><div class="person-gate"><button class="unlock-btn" onclick="unlockPerson(this.closest('.person'))">🔒 Enter name to unlock</button></div><p class="person-message">[assalamualaikum shizu mai jaanta hu aap mujhse naraz hai ya phir aapki bahen se shyd but plz trust me maine aapko bahen mana hai to bhai ka to haq banta hai na ki bahen ki saari zindagi hifazat kare to aapko kyu lagta ki allah kare hamari shadi ke baad sab aap per shaq karenge mai hu na aapka bhai saga nhi but mujhe bhi pata hai ek ladki per kya guzarti hai aise mamle ke baad mai wada karta hu aapse ki aisa  nhi honga kuch i will protect all of u but plz ye meri zindagi hai ji  wo nhi mile to mera kya honga ye sich kar abhi se pgl hora hu plz shizu aapki bahen mujhe dedona mai zindagi bhar unka khayal rakhunga aur aaap sab ka bhi .]</p></div>
+</div>
+
+<div class="person locked" data-password="roshni">
+<img src="roshni.jpeg" alt="Person 2">
+<div><h3>Person Two</h3><div class="person-gate"><button class="unlock-btn" onclick="unlockPerson(this.closest('.person'))">🔒 Enter name to unlock</button></div><p class="person-message">[assalamualaikum baji ab aap se kya hi kahu mai but itna kehna hai ki 4 saal mere future wife ko  sambhal lena aur haa 4 saal unhe aapse door to nhi bss wo mere  paas ajayenge to plz mujjhe aapki shona dedo na jaise result achah aaye to allah se dua mangte hai  waise hi aapki bestie ko allah se to maang liya wo to maan jaynge aap bhi man jau  na mujjhe dedo na meri jaan ko mai wada karta mai unko hamehsa kush rakhunga unko plzzzzz baji i request u i know you are much perfect for making her feel safe but wo mere saath ho to mujhe safe feel hota hai mai bahut muhabbat karta hu unse plzz.  i  wanna marry her she is the queen of my world okh to mai ye blushing aapki haa samjhu ]</p></div>
+</div>
+
+<div class="person locked" data-password="mantasha">
+<img src="man.jpeg" alt="Person 3">
+<div><h3>Person Three</h3><div class="person-gate"><button class="unlock-btn" onclick="unlockPerson(this.closest('.person'))">🔒 Enter name to unlock</button></div><p class="person-message">[aapse to kya hi kahu mai haa shukriya unke saath rehne aaj ka din itna spevial bana   ne ke liye aap bhot pyaare ho  allah aapko hamesha kush rakhe baji ye na tjode se nakhre karte but haa bhot pyaare hai to plz 4 saal inke saath rehna okh and thank uu sooo much .]</p></div>
+</div>
+
+<div class="person locked" data-password="sameer">
+<img src="sameer.jpg" alt="Person 4">
+<div><h3>Person Four</h3><div class="person-gate"><button class="unlock-btn" onclick="unlockPerson(this.closest('.person'))">🔒 Enter name to unlock</button></div><p class="person-message">[Write their personal birthday message here.]</p></div>
+</div>
+
+<div class="person locked" data-password="abba">
+<img src="mom dad.jpeg" alt="Person 5">
+<div><h3>Person Five</h3><div class="person-gate"><button class="unlock-btn" onclick="unlockPerson(this.closest('.person'))">🔒 Enter name to unlock</button></div><p class="person-message">[Future Abbu Ji, main aapse aapki beti ka haath maangta hoon, kyunki main unke saath apni poori zindagi guzarna chahta hoon.
+Aaj mere paas sab kuch nahi hai, lekin InshaAllah main mehnat karke khud ko aapki beti ke qabil banaunga.
+Agar woh mujhe nahi mili, toh mujhe aisa lagega jaise main phir se anaath ho gaya, jaise apna parivaar kho diya ho.
+Bas aapka aashirwad aur ek mauka chahiye, Abbu Ji, taaki ek din aap mujhe apna beta keh sakein. ❤️.]</p></div>
+</div>
+
+<div class="person locked" data-password="ammi">
+<img src="ammi.jpeg" alt="Person 6">
+<div><h3>Person Six</h3><div class="person-gate"><button class="unlock-btn" onclick="unlockPerson(this.closest('.person'))">🔒 Enter name to unlock</button></div><p class="person-message">[Future Ammi Ji, main aapse dil se ek baat kehna chahta hoon, main aapki beti ka haath zindagi bhar ke liye maangna chahta hoon. ❤️\
+Main wada karta hoon ki unki izzat, khushi aur khwabon ka hamesha khayal rakhunga.\
+Aaj shayad main itna kaabil nahi hoon, lekin InshaAllah mehnat karke ek din aapka bharosa jeetunga.\
+Bas apni duaon mein mujhe jagah dena, Ammi Ji, taaki ek din aap mujhe apna beta keh sakein. 🤍.]</p></div>
+</div>
+
+<div class="person locked" data-password="jaan ki jaan">
+<img src="jaan.jpeg" alt="Person 7">
+<div><h3>Person Seven</h3><div class="person-gate"><button class="unlock-btn" onclick="unlockPerson(this.closest('.person'))">🔒 Enter name to unlock</button></div><p class="person-message">[Meri jaan, main tumhara haath sirf kuch saalon ke liye nahi, balki poori zindagi ke liye thaamna chahta hoon. ❤️\
+Main chahta hoon hum apne sapne poore karein, apna career banayein aur har mushkil mein ek-doosre ka saath dein.\
+Ek din tumhare Ammi-Abbu ki razaamandi aur Allah ke aashirwad se tumhe apni humsafar banana chahta hoon.\
+Kya tum apni poori zindagi mere saath guzarna chahogi aur meri humsafar banogi? 🤍.]</p></div>
+</div>
+
+</div>
+
+<div class="secret">
+<h3>Dil se ek guzarish…</h3>
+<p>May Allah keep goodness in our intentions, guide us towards what is right, and make every step of our future full of respect, patience and barakah. Ameen.</p>
+<button class="btn" onclick="playTrack(5)">Continue to the dua →</button>
+</div>
+</div>
+</section>
+
+<!-- TRACK 5 -->
+<section class="screen" id="track5">
+<div class="card">
+<div class="eyebrow">Track 05 · Hidden track unlocked</div>
+<h2>A little dua for your future ✨</h2>
+<div class="dua-lines" id="duaLines">
+<p>May Allah bless your knowledge and your efforts.</p>
+<p>May He give you strength on difficult days and gratitude on beautiful ones.</p>
+<p>May your dreams become a source of goodness for you.</p>
+<p>May your heart always find peace, hope and the right path.</p>
+<p>May every step ahead bring you closer to a life filled with kindness and barakah.</p>
+</div>
+<button class="btn" onclick="revealDua()">Reveal the dua</button>
+<div class="amen">Ameen 🤍</div>
+<h3 style="text-align:center">And one last little surprise…</h3>
+<div class="final-collage">
+<img src="today1.jpeg" alt="Final memory 1">
+<img src="today 2.jpeg" alt="Final memory 2">
+<img src="today  3.jpeg" alt="Final memory 3">
+</div>
+<div class="secret" style="margin-top:18px">
+<h3>Happy Birthday, always. 💗</h3>
+<p>One mixtape ends, but the memories keep playing. Thank you for being part of this story.</p>
+<button class="btn" onclick="reverseMode()">↶ Reverse mode</button>
+<p id="reverseText" class="small"></p>
+</div>
+
+<div class="video-section">
+<h2>Two last little memories… 🎬</h2>
+<div class="video-grid">
+<div class="video-card"><video controls playsinline preload="metadata"><source src="vi2 2.mp4" type="video/mp4">Your browser does not support this video.</video><h3>Our special video · 01</h3></div>
+<div class="video-card"><video controls playsinline preload="metadata"><source src="vi 1.mp4" type="video/mp4">Your browser does not support this video.</video><h3>One more memory · 02</h3></div>
+</div>
+</div>
+</div>
+</section>
+</main>
+
+<div class="footer">
+PHOTO FILES: beg.jpeg · beg 2.jpeg · memo 1.jpeg–memo 5.jpeg · memo 6.jpg · person1.jpg–person7.jpg · final1.jpg–final3.jpg
+<br>VIDEO FILES: video1.mp4 · video2.mp4
+<br>MUSIC: song.mp3
+<br><br>MADE WITH CARE · A LITTLE MIXTAPE JUST FOR YOU ♡
+</div>
+</div>
+
+<!-- PASSWORD POPUP -->
+<div class="password-modal" id="passwordModal">
+<div class="password-box">
+<h2>A little private surprise 🔒</h2>
+<p class="small" id="passwordPrompt">Enter your name to unlock this message.</p>
+<input id="passwordInput" type="text" autocomplete="off" placeholder="Enter name">
+<div class="password-error" id="passwordError"></div>
+<button class="btn" onclick="submitPassword()">Unlock 🤍</button>
+<button class="btn alt" onclick="closePassword()">Cancel</button>
+</div>
+</div>
+
+<audio id="bgMusic" loop preload="none">
+<source src="song.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const trackNames={
+1:"Beginning",
+2:"Memories",
+3:"My words",
+4:"Saat log, ek dua",
+5:"Hidden track"
+};
+
+function playTrack(n){
+document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+document.getElementById("track"+n).classList.add("active");
+
+document.querySelectorAll(".track-nav button").forEach(b=>{
+b.classList.toggle("active",Number(b.dataset.track)===n);
+});
+
+document.getElementById("nowPlaying").textContent="Now playing: 0"+n+" · "+trackNames[n];
+
+if(n===3)showLetter();
+
+if(n===5){
+document.querySelectorAll(".dua-lines p").forEach((p,i)=>{
+setTimeout(()=>p.classList.add("show"),i*650);
+});
+}
+window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function reveal(tile){
+tile.classList.remove("hidden");
+}
+
+/* PASSWORD SYSTEM */
+let pendingPerson=null;
+
+function unlockPerson(card){
+if(!card || !card.classList.contains("locked"))return;
+
+pendingPerson=card;
+document.getElementById("passwordInput").value="";
+document.getElementById("passwordError").textContent="";
+document.getElementById("passwordPrompt").textContent=
+"Enter the name set for "+(card.querySelector("h3")?.textContent || "this person")+".";
+
+document.getElementById("passwordModal").classList.add("open");
+
+setTimeout(()=>document.getElementById("passwordInput").focus(),50);
+}
+
+function closePassword(){
+document.getElementById("passwordModal").classList.remove("open");
+pendingPerson=null;
+}
+
+function submitPassword(){
+if(!pendingPerson)return;
+
+const entered=document.getElementById("passwordInput").value.trim();
+const expected=(pendingPerson.dataset.password || "").trim();
+
+if(entered.toLowerCase()===expected.toLowerCase()){
+pendingPerson.classList.remove("locked");
+
+const gate=pendingPerson.querySelector(".person-gate");
+if(gate){
+gate.innerHTML='<span class="lock-note">🔓 Unlocked · With love 🤍</span>';
+}
+closePassword();
+}else{
+document.getElementById("passwordError").textContent="That name doesn't match. Please try again.";
+}
+}
+
+document.getElementById("passwordInput").addEventListener("keydown",e=>{
+if(e.key==="Enter")submitPassword();
+if(e.key==="Escape")closePassword();
+});
+
+/* IMAGE ERROR CHECK */
+document.querySelectorAll("img").forEach(img=>{
+img.addEventListener("error",()=>{
+if(img.dataset.failed)return;
+img.dataset.failed="1";
+
+const file=img.getAttribute("src") || "image file";
+img.classList.add("photo-missing");
+img.alt="PHOTO NOT FOUND: "+file;
+
+img.src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='500' height='300'%3E%3Crect width='100%25' height='100%25' fill='%233a293d'/%3E%3Ctext x='50%25' y='45%25' text-anchor='middle' fill='%23ffe3ef' font-size='22'%3EPHOTO NOT FOUND%3C/text%3E%3Ctext x='50%25' y='60%25' text-anchor='middle' fill='%23ffe3ef' font-size='15'%3ECheck filename and folder%3C/text%3E%3C/svg%3E";
+
+img.insertAdjacentHTML("afterend",'<div class="small" style="color:#ffb5d0;text-align:center">Missing file: '+file+'</div>');
+},{once:true});
+});
+
+/* LETTER */
+const letterText = `My Dearest Love,
+
+I have been trying since this morning to make your birthday as special as you are to me. I wanted every little detail to be perfect, every surprise to bring a smile to your face, and every word to make you feel loved.
+
+If I made any mistakes, if something didn't work the way I planned, or if anything felt incomplete, please forgive me. It was never about making something perfect; it was always about making something with all my heart.
+
+And now, your birthday has come to an end. This is my last gift to you, but I hope it's a memory you can keep close to your heart.
+
+There's something I've wanted to tell you. Just like in When I Fly Towards You, where love grows through little moments, quiet promises and choosing each other every day, I want our story to grow that way too.
+
+So, here I am, asking you once again, with all the sincerity in my heart: Will you let me be the person who walks beside you, supports your dreams, celebrates your victories and chooses you through every season of life?
+
+Let's focus on our careers, grow into the people we dream of becoming, and trust the beautiful future we hope to build together. And if Allah wills, one day, all these distances and waiting will turn into a lifetime together.
+
+Until that day, I'll keep working towards you, just as I hope you'll keep flying towards your dreams.
+
+Happy Birthday, my favourite person. This may be my last birthday surprise, but it's not the end of my efforts to make you feel special.
+
+With all my love. 🤍`;
+
+let typingTimer;
+
+function showLetter(){
+const box=document.getElementById("typedLetter");
+clearInterval(typingTimer);
+box.textContent="";
+let i=0;
+
+typingTimer=setInterval(()=>{
+box.textContent+=letterText.charAt(i++);
+if(i>=letterText.length)clearInterval(typingTimer);
+},24);
+}
+
+/* DUA */
+function revealDua(){
+document.querySelectorAll(".dua-lines p").forEach((p,i)=>{
+setTimeout(()=>p.classList.add("show"),i*650);
+});
+}
+
+/* MUSIC */
+function toggleMusic(){
+const m=document.getElementById("bgMusic");
+
+if(m.paused){
+m.play().catch(()=>{
+alert("Please tap play again to allow music in your browser.");
+});
+}else{
+m.pause();
+}
+}
+
+/* REVERSE MODE */
+let reverse=false;
+
+function reverseMode(){
+reverse=!reverse;
+document.getElementById("reverseText").textContent=
+reverse
+?"Reverse mode: Start from the dua, and remember every good moment that brought you here. ♡"
+:"Normal mode restored. Keep the memories playing forward. ♡";
+}
+
+/* STARS */
+const stars=document.getElementById("stars");
+
+for(let i=0;i<55;i++){
+const s=document.createElement("span");
+s.className="star";
+s.textContent="✦";
+s.style.left=Math.random()*100+"%";
+s.style.top=Math.random()*100+"%";
+s.style.fontSize=(7+Math.random()*12)+"px";
+s.style.animationDelay=Math.random()*3+"s";
+stars.appendChild(s);
+}
+
+/* FLOATING HEARTS */
+const hearts=document.getElementById("hearts");
+
+setInterval(()=>{
+const h=document.createElement("span");
+h.className="heart";
+h.textContent=["♡","💗","✧"][Math.floor(Math.random()*3)];
+h.style.left=Math.random()*100+"%";
+h.style.fontSize=(12+Math.random()*15)+"px";
+h.style.animationDuration=(7+Math.random()*5)+"s";
+hearts.appendChild(h);
+
+setTimeout(()=>h.remove(),13000);
+},1300);
+</script>
+</body>
+</html>
